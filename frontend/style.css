@@ -1,0 +1,72 @@
+/* style.css */
+
+/* Atur background dan font global */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  /* Header utama */
+  h1 {
+    color: #343a40;
+    font-weight: 700;
+    margin-bottom: 30px;
+  }
+  
+  /* Styling tabel */
+  table {
+    background-color: #ffffff;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  
+  /* Baris tabel ganjil dengan warna latar yang berbeda */
+  table tbody tr:nth-child(odd) {
+    background-color: #e9ecef;
+  }
+  
+  /* Hover baris tabel */
+  table tbody tr:hover {
+    background-color: #dee2e6;
+    cursor: pointer;
+  }
+  
+  /* Tabel header */
+  table thead th {
+    background-color: #0d6efd;
+    color: #fff;
+    text-align: center;
+    vertical-align: middle;
+    padding: 10px;
+    border-bottom: 2px solid #0b5ed7;
+  }
+  
+  /* Responsive container */
+  .container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+  }
+  
+  /* Tombol khusus */
+  .btn-custom {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+    transition: background-color 0.3s ease;
+  }
+  
+  .btn-custom:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+    color: white;
+  }
+  
+  /* Pesan error */
+  .alert-error {
+    color: #842029;
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+  }  

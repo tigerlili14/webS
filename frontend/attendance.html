@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Siswa - Manajemen Sekolah</title>
+
+  <!-- Bootstrap & SweetAlert -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body {
+      background-color: #f4f6f8;
+      font-family: "Poppins", sans-serif;
+    }
+    .container {
+      margin-top: 30px;
+    }
+    .card {
+      border-radius: 15px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    }
+    .btn {
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h3 class="text-center mb-4">📋 Absensi Siswa</h3>
+
+  <div class="d-flex justify-content-between mb-3">
+    <button class="btn btn-primary" onclick="showAddModal()">+ Tambah Absensi</button>
+    <a href="dashboard.html" class="btn btn-outline-secondary">⬅ Kembali ke Dashboard</a>
+  </div>
+
+  <div class="card p-3">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Nama Siswa</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+          <th>Keterangan</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="attendanceTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Form -->
+<div class="modal fade" id="attendanceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Tambah Absensi</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <form id="attendanceForm">
+          <input type="hidden" id="attendanceId">
+
+          <div class="mb-3">
+            <label class="form-label">Siswa</label>
+            <select id="enrollment_id" class="form-select" required></select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Tanggal</label>
+            <input type="date" id="date" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Status</label>
+            <select id="status" class="form-select" required>
+              <option value="Hadir">Hadir</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Izin">Izin</option>
+              <option value="Alpha">Alpha</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Keterangan</label>
+            <textarea id="note" class="form-control" rows="3"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100">Simpan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_BASE = "http://localhost/webS/backend/api.php";
+const modal = new bootstrap.Modal(document.getElementById('attendanceModal'));
+
+// ✅ Load data siswa untuk dropdown
+async function loadStudents() {
+  const res = await fetch(`${API_BASE}?table=enrollments`);
+  const data = await res.json();
+  const select = document.getElementById("enrollment_id");
+  select.innerHTML = data.map(e => 
+    `<option value="${e.id}">${e.student_name} - Kelas ${e.class_name}</option>`
+  ).join("");
+}
+
+// ✅ Load seluruh data absensi
+async function loadAttendance() {
+  const res = await fetch(`${API_BASE}?table=attendance`);
+  const data = await res.json();
+
+  const tbody = document.getElementById("attendanceTable");
+  tbody.innerHTML = data.map((a, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${a.student_name || '-'}</td>
+      <td>${a.date || '-'}</td>
+      <td>${a.status || '-'}</td>
+      <td>${a.note || '-'}</td>
+      <td>
+        <button class="btn btn-sm btn-warning me-1" onclick="editAttendance(${a.id})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteAttendance(${a.id})">Hapus</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+// ✅ Tampilkan modal tambah data
+function showAddModal() {
+  document.getElementById("modalTitle").innerText = "Tambah Absensi";
+  document.getElementById("attendanceForm").reset();
+  document.getElementById("attendanceId").value = "";
+  modal.show();
+}
+
+// ✅ Edit data absensi
+async function editAttendance(id) {
+  const res = await fetch(`${API_BASE}?table=attendance&id=${id}`);
+  const a = await res.json();
+
+  document.getElementById("modalTitle").innerText = "Edit Absensi";
+  document.getElementById("attendanceId").value = a.id;
+  document.getElementById("enrollment_id").value = a.enrollment_id;
+  document.getElementById("date").value = a.date;
+  document.getElementById("status").value = a.status;
+  document.getElementById("note").value = a.note || "";
+
+  modal.show();
+}
+
+// ✅ Simpan data absensi (Tambah / Edit)
+document.getElementById("attendanceForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = document.getElementById("attendanceId").value;
+
+  const payload = {
+    enrollment_id: document.getElementById("enrollment_id").value,
+    date: document.getElementById("date").value,
+    status: document.getElementById("status").value,
+    note: document.getElementById("note").value,
+  };
+
+  const res = await fetch(`${API_BASE}?table=attendance${id ? `&id=${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const result = await res.json();
+  modal.hide();
+  loadAttendance();
+  Swal.fire("Sukses!", result.message || "Data absensi disimpan.", "success");
+});
+
+// ✅ Hapus data absensi
+async function deleteAttendance(id) {
+  const confirm = await Swal.fire({
+    title: "Hapus catatan absensi?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Ya, hapus",
+    cancelButtonText: "Batal"
+  });
+
+  if (!confirm.isConfirmed) return;
+
+  await fetch(`${API_BASE}?table=attendance&id=${id}`, { method: "DELETE" });
+  loadAttendance();
+  Swal.fire("Terhapus!", "Data absensi berhasil dihapus.", "success");
+}
+
+// ✅ Inisialisasi awal
+(async () => {
+  await loadStudents();
+  await loadAttendance();
+})();
+</script>
+
+</body>
+</html>
